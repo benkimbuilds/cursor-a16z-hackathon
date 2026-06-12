@@ -1,30 +1,49 @@
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import path from "path";
 import { getDataDir } from "./paths";
 
 declare global {
-  var __agentbondDb: Database.Database | undefined;
+  var __agentbondDb: DatabaseSync | undefined;
   var __agentbondDbInit: boolean | undefined;
 }
 
+function isNextBuildPhase() {
+  return process.env.NEXT_PHASE === "phase-production-build";
+}
+
 function openDatabase() {
-  const instance = new Database(path.join(getDataDir(), "agentbond.db"));
-  instance.pragma("journal_mode = WAL");
-  instance.pragma("foreign_keys = ON");
+  const dbPath = isNextBuildPhase()
+    ? ":memory:"
+    : path.join(getDataDir(), "agentbond.db");
+  const instance = new DatabaseSync(dbPath, { enableForeignKeyConstraints: true });
+  if (!isNextBuildPhase()) {
+    instance.exec("PRAGMA journal_mode = WAL");
+    instance.exec("PRAGMA busy_timeout = 5000");
+  }
   return instance;
 }
 
-if (!global.__agentbondDb) {
-  global.__agentbondDb = openDatabase();
+function getDb(): DatabaseSync {
+  if (!global.__agentbondDb) {
+    global.__agentbondDb = openDatabase();
+    if (!global.__agentbondDbInit) {
+      if (tableExists(global.__agentbondDb, "members") && !hasColumn(global.__agentbondDb, "members", "group_id")) {
+        migrateLegacyDatabase(global.__agentbondDb);
+      } else {
+        createSchema(global.__agentbondDb);
+      }
+      global.__agentbondDbInit = true;
+    }
+  }
+  return global.__agentbondDb;
 }
-const db = global.__agentbondDb;
 
-function hasColumn(table: string, column: string): boolean {
+function hasColumn(db: DatabaseSync, table: string, column: string): boolean {
   const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
   return cols.some((c) => c.name === column);
 }
 
-function tableExists(table: string): boolean {
+function tableExists(db: DatabaseSync, table: string): boolean {
   const row = db
     .prepare("SELECT COUNT(*) c FROM sqlite_master WHERE type='table' AND name=?")
     .get(table) as { c: number };
@@ -32,6 +51,7 @@ function tableExists(table: string): boolean {
 }
 
 export function generateJoinCode(): string {
+  const db = getDb();
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   for (let attempt = 0; attempt < 30; attempt++) {
     let code = "";
@@ -51,7 +71,7 @@ export const DEFAULT_PROMPTS: { text: string; category: string }[] = [
   { text: "What made you laugh today? 😂", category: "question" },
 ];
 
-function createSchema() {
+function createSchema(db: DatabaseSync) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS groups (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -148,7 +168,7 @@ function createSchema() {
   `);
 }
 
-function dropLegacyTables() {
+function dropLegacyTables(db: DatabaseSync) {
   db.exec(`
     DROP TABLE IF EXISTS reactions;
     DROP TABLE IF EXISTS reminder_completions;
@@ -163,14 +183,14 @@ function dropLegacyTables() {
   `);
 }
 
-function migrateLegacyDatabase() {
+function migrateLegacyDatabase(db: DatabaseSync) {
   const oldMembers = db.prepare("SELECT id, name, emoji, color FROM members").all() as {
     id: number;
     name: string;
     emoji: string;
     color: string;
   }[];
-  const oldPrompts = tableExists("prompts")
+  const oldPrompts = tableExists(db, "prompts")
     ? (db.prepare("SELECT id, text, category, source, rationale, created_at FROM prompts").all() as {
         id: number;
         text: string;
@@ -180,15 +200,15 @@ function migrateLegacyDatabase() {
         created_at: string;
       }[])
     : [];
-  const oldMessages = tableExists("messages")
+  const oldMessages = tableExists(db, "messages")
     ? (db.prepare("SELECT * FROM messages").all() as Record<string, unknown>[])
     : [];
-  const oldReminders = tableExists("reminders")
+  const oldReminders = tableExists(db, "reminders")
     ? (db.prepare("SELECT * FROM reminders").all() as Record<string, unknown>[])
     : [];
 
-  dropLegacyTables();
-  createSchema();
+  dropLegacyTables(db);
+  createSchema(db);
 
   const joinCode = generateJoinCode();
   const groupId = Number(
@@ -236,13 +256,13 @@ function migrateLegacyDatabase() {
     ).run(
       groupId,
       newMemberId,
-      msg.kind,
-      msg.content,
-      msg.photo_url,
-      msg.mood,
+      String(msg.kind),
+      msg.content == null ? null : String(msg.content),
+      msg.photo_url == null ? null : String(msg.photo_url),
+      msg.mood == null ? null : String(msg.mood),
       oldPromptId ? (promptIdMap.get(oldPromptId) ?? null) : null,
-      msg.reminder_id,
-      msg.created_at
+      msg.reminder_id == null ? null : Number(msg.reminder_id),
+      String(msg.created_at),
     );
   }
 
@@ -252,24 +272,26 @@ function migrateLegacyDatabase() {
       "INSERT INTO reminders (group_id, title, emoji, time, member_id, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
     ).run(
       groupId,
-      r.title,
-      r.emoji,
-      r.time,
+      String(r.title),
+      String(r.emoji),
+      String(r.time),
       oldMemberId ? (memberIdMap.get(oldMemberId) ?? null) : null,
-      r.active,
-      r.created_at
+      Number(r.active),
+      String(r.created_at),
     );
   }
 }
 
-if (!global.__agentbondDbInit) {
-  if (tableExists("members") && !hasColumn("members", "group_id")) {
-    migrateLegacyDatabase();
-  } else {
-    createSchema();
-  }
-  global.__agentbondDbInit = true;
-}
+
+const db = new Proxy({} as DatabaseSync, {
+  get(_target, prop, receiver) {
+    const instance = getDb();
+    const value = Reflect.get(instance, prop, receiver);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});
+
+export default db;
 
 export const todayStr = () => {
   const d = new Date();
@@ -280,5 +302,3 @@ export const nowHHMM = () => {
   const d = new Date();
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
-
-export default db;

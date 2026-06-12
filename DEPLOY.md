@@ -81,7 +81,7 @@ Or add a second Railway service / cron elsewhere with `CURSOR_API_KEY` — not r
 
 | Problem | Fix |
 |---------|-----|
-| Build fails on `better-sqlite3` | Railway Nixpacks should compile it; ensure Node 20+ in service settings |
+| Build fails on native modules | App uses Node 22 built-in `node:sqlite` — no `better-sqlite3` compile needed |
 | Data resets after deploy | Volume not mounted or `AGENTBOND_DATA_DIR` not set |
 | Photos 404 | Volume missing; uploads live in `$AGENTBOND_DATA_DIR/uploads` |
 | Messages don't sync between devices | Different groups — compare join codes in Settings |
