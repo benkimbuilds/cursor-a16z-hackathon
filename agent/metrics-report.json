@@ -1,0 +1,106 @@
+{
+  "generated_at": "2026-06-12T01:23:37.761Z",
+  "family_size": 5,
+  "prompts": [
+    {
+      "id": 7,
+      "text": "What made you laugh today? 😂",
+      "category": "question",
+      "source": "seed",
+      "date": "2026-06-11",
+      "responders": 2,
+      "responses": 2,
+      "avg_response_length": 34,
+      "reactions": 2,
+      "completion_rate": 0.4,
+      "engagement_score": 8.85
+    }
+  ],
+  "member_activity": [
+    {
+      "id": 1,
+      "name": "Mom",
+      "messages_sent": 1,
+      "reactions_given": 1,
+      "last_active": "2026-06-12 01:18:17"
+    },
+    {
+      "id": 2,
+      "name": "Dad",
+      "messages_sent": 1,
+      "reactions_given": 1,
+      "last_active": "2026-06-12 01:18:17"
+    },
+    {
+      "id": 3,
+      "name": "Grandma",
+      "messages_sent": 0,
+      "reactions_given": 0,
+      "last_active": null
+    },
+    {
+      "id": 4,
+      "name": "Alex",
+      "messages_sent": 1,
+      "reactions_given": 0,
+      "last_active": "2026-06-12 01:18:17"
+    },
+    {
+      "id": 5,
+      "name": "Maya",
+      "messages_sent": 0,
+      "reactions_given": 0,
+      "last_active": null
+    }
+  ],
+  "unused_prompts": [
+    {
+      "id": 1,
+      "text": "Send a photo from your day — anything that made you smile 📸",
+      "category": "photo",
+      "source": "seed"
+    },
+    {
+      "id": 2,
+      "text": "How was your day, in one word + one sentence?",
+      "category": "question",
+      "source": "seed"
+    },
+    {
+      "id": 3,
+      "text": "Emotional check-in: pick the mood that fits right now and tell us why 💛",
+      "category": "emotion",
+      "source": "seed"
+    },
+    {
+      "id": 4,
+      "text": "What's one thing you did for your hobby this week?",
+      "category": "hobby",
+      "source": "seed"
+    },
+    {
+      "id": 5,
+      "text": "Share something you're grateful for today 🙏",
+      "category": "question",
+      "source": "seed"
+    },
+    {
+      "id": 6,
+      "text": "Photo challenge: show us what's outside your window right now 🪟",
+      "category": "photo",
+      "source": "seed"
+    },
+    {
+      "id": 8,
+      "text": "Photo round: snap the coziest spot in your house right now 🛋️",
+      "category": "photo",
+      "source": "agent"
+    },
+    {
+      "id": 9,
+      "text": "Grandma's pick: what's on your knitting needles this week? 🧶",
+      "category": "hobby",
+      "source": "agent"
+    }
+  ]
+}

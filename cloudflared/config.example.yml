@@ -1,0 +1,15 @@
+# Named Cloudflare Tunnel for Agent Bond (dedicated URL)
+#
+# Copy to config.yml and fill in your values:
+#   cp cloudflared/config.example.yml cloudflared/config.yml
+#
+# One-time setup: see SETUP.md
+
+tunnel: YOUR_TUNNEL_UUID
+credentials-file: ./cloudflared/YOUR_TUNNEL_UUID.json
+
+ingress:
+  # Replace with your hostname (must be a zone on your Cloudflare account)
+  - hostname: agentbond.yourdomain.com
+    service: http://127.0.0.1:3000
+  - service: http_status:404

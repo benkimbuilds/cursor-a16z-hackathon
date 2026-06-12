@@ -1,0 +1,17 @@
+[
+  {
+    "text": "Color hunt: snap something red, yellow, or blue near you right now 🔴🟡🔵",
+    "category": "photo",
+    "rationale": "Grandma and Maya never responded to the text question; a photo scavenger hunt needs no typing and tests the low-barrier hypothesis for inactive members."
+  },
+  {
+    "text": "One emoji for your day — that's a full answer! Add a word only if you want 🙂",
+    "category": "emotion",
+    "rationale": "The laugh prompt hit 40% completion but 3/5 stayed silent; emoji-only lowers effort below the ~34-char replies we saw from active members."
+  },
+  {
+    "text": "What did you enjoy watching, reading, or listening to lately? 📺🎧",
+    "category": "hobby",
+    "rationale": "Hobby prompts are untested live; casual media is an easy hook for Alex (already active) and may pull Maya in without requiring a formal hobby label."
+  }
+]

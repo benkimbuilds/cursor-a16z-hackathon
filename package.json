@@ -1,0 +1,29 @@
+{
+  "name": "cursor-a16z-hackathon",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0",
+    "agent": "tsx agent/run-agent.ts",
+    "tunnel": "node scripts/tunnel.mjs"
+  },
+  "dependencies": {
+    "@cursor/sdk": "^1.0.18",
+    "better-sqlite3": "^12.10.0",
+    "next": "16.2.9",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "tsx": "^4.22.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
